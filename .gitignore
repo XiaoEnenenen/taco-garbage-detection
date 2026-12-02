@@ -1,0 +1,40 @@
+# 数据集（约 233MB，请按 README 自行下载解压）
+datasets/
+datasets.zip
+
+# 训练产物与模型权重
+runs/
+*.pt
+*.onnx
+*.engine
+*.mlpackage
+
+# Python 虚拟环境与缓存
+.venv/
+venvs/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# 离线安装包缓存
+.wheels/
+
+# 含个人信息的文件（姓名、学号）
+实验七-*.docx
+
+# 个人拍摄的测试照片
+screenshots/my_photos/
+
+# 工具 / 临时目录
+.workbuddy/
+.dsh-office-*/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Office 临时锁文件
+~$*

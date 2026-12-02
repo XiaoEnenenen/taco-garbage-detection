@@ -1,0 +1,773 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>普洱学院理工学院机房桌面垃圾检测</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --line: #e3e8f0;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --red: #dc2626;
+    --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 26px 20px 64px; }
+
+  header.hero { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #3b82f6 100%); color: #fff; border-radius: 16px; padding: 22px 26px; box-shadow: 0 10px 26px rgba(37, 99, 235, .22); }
+  header.hero h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .3px; }
+  header.hero p { margin: 0; color: #dbeafe; font-size: 13.5px; line-height: 1.7; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .chip { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); color: #fff; font-size: 12px; padding: 4px 11px; border-radius: 999px; }
+  .chip b { font-weight: 700; }
+
+  .tabs { display: flex; gap: 8px; margin: 22px 0 18px; flex-wrap: wrap; }
+  .tab-btn { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 10px 20px; border-radius: 10px; cursor: pointer; font-size: 14px; transition: all .15s; }
+  .tab-btn:hover { border-color: #bfdbfe; color: var(--primary); }
+  .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.28); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  
+
+  .grid { display: grid; grid-template-columns: 370px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.045); }
+  .card h2 { margin: 0 0 14px; font-size: 16.5px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .tag { font-size: 11px; font-weight: 400; color: var(--muted); background: #f1f5f9; padding: 2px 8px; border-radius: 999px; }
+
+  .drop { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 26px 14px; text-align: center; color: var(--muted); cursor: pointer; background: #fbfcfe; transition: all .15s; }
+  .drop:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .file-info { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 18px; line-height: 1.6; }
+  .file-info.ok { color: var(--green); }
+  .thumb { width: 100%; max-height: 170px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; background: #f8fafc; display: none; }
+  input[type=file] { display: none; }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .row label { font-size: 13px; color: var(--muted); min-width: 52px; }
+  .row .val { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--primary); font-weight: 600; width: 38px; text-align: right; }
+  input[type=range] { flex: 1; min-width: 110px; accent-color: var(--primary); }
+  select, input[type=number] { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: #fff; color: var(--text); font-size: 13px; }
+  button.primary { border: 0; background: var(--primary); color: #fff; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-size: 14px; width: 100%; margin-top: 16px; font-weight: 600; transition: background .15s; }
+  button.primary:hover { background: #1d4ed8; }
+  button.primary:disabled { background: #93c5fd; cursor: not-allowed; }
+  button.ghost { border: 1px solid var(--line); background: #fff; color: var(--text); padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 12.5px; margin-right: 6px; transition: all .15s; }
+  button.ghost:hover { border-color: var(--primary); color: var(--primary); }
+  .status { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 18px; }
+  .status.error { color: var(--red); }
+  .status.ok { color: var(--green); }
+
+  .result-img { width: 100%; max-height: 470px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; display: block; }
+  .placeholder { width: 100%; height: 330px; display: flex; align-items: center; justify-content: center; color: #9ca3af; border: 1px dashed var(--line); border-radius: 10px; background: #fbfcfe; }
+
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .metric { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+  .metric .label { font-size: 11.5px; color: var(--muted); }
+  .metric .value { font-size: 19px; font-weight: 700; margin-top: 4px; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .metric .value.small { font-size: 14px; }
+  .score { font-size: 24px; font-weight: 700; color: var(--green); }
+  .score.low { color: var(--red); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; background: #f8fafc; font-size: 12.5px; }
+  tbody tr:hover { background: #fafcff; }
+  .table-scroll { max-height: 330px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
+  .table-scroll table { font-size: 12.5px; }
+  .table-scroll th { position: sticky; top: 0; z-index: 1; }
+
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; }
+  .pill.recycle { background: #dcfce7; color: #15803d; }
+  .pill.other { background: #ffedd5; color: #c2410c; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 12.5px; }
+  .bar-label { width: 118px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; height: 11px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width .3s; }
+  .bar-val { width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: #475569; }
+
+  .muted { color: var(--muted); font-size: 13px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .charts figure { margin: 0; }
+  .charts img { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .charts figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
+  .note { background: var(--orange-soft); border: 1px solid #fed7aa; color: #9a3412; padding: 11px 14px; border-radius: 10px; font-size: 13px; line-height: 1.75; }
+  .hint { background: var(--primary-soft); border: 1px solid #bfdbfe; color: #1e40af; padding: 11px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.75; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 920px) { .two { grid-template-columns: 1fr; } }
+  .section-gap { margin-top: 18px; }
+  .compare-row { display: grid; grid-template-columns: 1.1fr 1fr auto 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .compare-row:last-child { border-bottom: 0; }
+  .compare-row .k { color: #475569; font-weight: 600; }
+  .compare-row .old { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .compare-row .arrow { color: #cbd5e1; }
+  .compare-row .new { color: var(--primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .compare-row .gain { font-size: 12px; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 2px 9px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .kpi { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .kpi .k { font-size: 11.5px; color: var(--muted); }
+  .kpi .v { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .v.blue { color: var(--primary); }
+  .divider { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+  .nowrap { white-space: nowrap; }
+  .hist-empty { color: #9ca3af; font-size: 12.5px; padding: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>普洱学院理工学院机房桌面垃圾检测</h1>
+    <p>面向机房课桌面的垃圾检测可视化平台：现场拍照上传、批量统计、分类投放指引与训练指标展示。</p>
+    <div class="chips">
+      <span class="chip">模型 <b>YOLO11n</b></span>
+      <span class="chip">类别 <b>18 类</b></span>
+      <span class="chip">训练分辨率 <b>{{ imgsz }}×{{ imgsz }}</b></span>
+      <span class="chip">验证集 mAP50 <b>{{ '%.3f'|format(cards.mAP50|float) if cards.mAP50 != '-' else '-' }}</b></span>
+      <span class="chip">推理设备 <b>{{ 'GPU (CUDA)' if device.startswith('cuda') else 'CPU' }}</b></span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="single">单图检测</button>
+    <button class="tab-btn" data-tab="batch">批量统计</button>
+    <button class="tab-btn" data-tab="guide">分类指引</button>
+    <button class="tab-btn" data-tab="train">训练指标</button>
+  </div>
+
+  <!-- ================= 单图检测 ================= -->
+  <section class="panel active" id="panel-single">
+    <div class="grid">
+      <div class="card">
+        <h2>上传一张图片 <span class="tag">支持拖拽</span></h2>
+        <div class="drop" id="single-drop" onclick="document.getElementById('single-file').click()">
+          点击选择或拖拽一张机房桌面照片到此处<br><span class="muted">支持 JPG / PNG / BMP / WEBP</span>
+        </div>
+        <input type="file" id="single-file" accept="image/*">
+        <div class="file-info" id="single-file-info">未选择图片</div>
+        <img class="thumb" id="single-thumb" alt="已选择的图片预览">
+        <div style="margin-top:10px">
+          <button class="ghost" onclick="loadSample(false)">没有照片？载入一张测试集示例</button>
+        </div>
+
+        <div class="row">
+          <label>置信度</label>
+          <input type="range" id="single-conf" min="0.05" max="0.9" step="0.05" value="{{ conf }}">
+          <span class="val" id="single-conf-val">{{ conf }}</span>
+        </div>
+        <div class="row">
+          <label>IoU 阈值</label>
+          <input type="range" id="single-iou" min="0.1" max="0.9" step="0.05" value="{{ iou }}">
+          <span class="val" id="single-iou-val">{{ iou }}</span>
+        </div>
+        <div class="row">
+          <label>推理尺寸</label>
+          <select id="single-imgsz">
+            <option value="416" selected>416（训练尺寸，推荐）</option>
+            <option value="320">320（更快）</option>
+            <option value="480">480（更慢）</option>
+            <option value="640">640（最慢，原图仅 416，收益有限）</option>
+          </select>
+        </div>
+        <button class="primary" id="single-btn" onclick="singleDetect()">开始检测</button>
+        <div class="status" id="single-status"></div>
+        <div class="hint" style="margin-top:14px">
+          拍摄建议：光线充足、尽量俯拍、垃圾不要太小。模型按 416×416 原生分辨率训练 60 轮，
+          对小目标（烟头、拉环、碎玻璃）的召回仍偏低，页面主要用于可视化验证。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>检测结果</h2>
+        <div class="metrics">
+          <div class="metric"><div class="label">检测目标数</div><div class="value" id="single-total">-</div></div>
+          <div class="metric"><div class="label">桌面整洁度</div><div class="value score" id="single-score">-</div></div>
+          <div class="metric"><div class="label">推理耗时</div><div class="value small" id="single-elapsed">-</div></div>
+          <div class="metric"><div class="label">平均置信度</div><div class="value small" id="single-avgconf">-</div></div>
+        </div>
+        <div class="placeholder" id="single-placeholder">等待上传图片</div>
+        <img class="result-img" id="single-image" style="display:none" alt="检测结果图">
+        <div id="single-det" style="margin-top:14px"></div>
+
+        <hr class="divider">
+        <h2 style="font-size:15px">检测历史 <span class="tag">本次会话</span></h2>
+        <div style="margin-bottom:10px">
+          <button class="ghost" onclick="exportHistory('json')">导出 JSON</button>
+          <button class="ghost" onclick="exportHistory('csv')">导出 CSV</button>
+          <button class="ghost" onclick="clearHistory()">清空历史</button>
+        </div>
+        <div id="history-box"><div class="hist-empty">暂无记录，完成一次检测后这里会显示。</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 批量统计 ================= -->
+  <section class="panel" id="panel-batch">
+    <div class="grid">
+      <div class="card">
+        <h2>批量检测</h2>
+        <p class="muted">方式一：上传多张机房桌面图片（最多 30 张）</p>
+        <div class="drop" id="batch-drop" onclick="document.getElementById('batch-files').click()">
+          点击选择多张图片<br><span class="muted">可一次选择多个文件</span>
+        </div>
+        <input type="file" id="batch-files" multiple accept="image/*">
+        <div class="file-info" id="batch-file-info">未选择图片</div>
+        <div class="row">
+          <label>置信度</label>
+          <input type="range" id="batch-conf" min="0.05" max="0.9" step="0.05" value="{{ conf }}">
+          <span class="val" id="batch-conf-val">{{ conf }}</span>
+        </div>
+        <div class="row">
+          <label>IoU 阈值</label>
+          <input type="range" id="batch-iou" min="0.1" max="0.9" step="0.05" value="{{ iou }}">
+          <span class="val" id="batch-iou-val">{{ iou }}</span>
+        </div>
+        <div class="row">
+          <label>推理尺寸</label>
+          <select id="batch-imgsz">
+            <option value="416" selected>416（训练尺寸，推荐）</option>
+            <option value="320">320（更快）</option>
+            <option value="480">480</option>
+            <option value="640">640（最慢）</option>
+          </select>
+        </div>
+        <button class="primary" onclick="batchDetect('upload')">检测上传图片</button>
+        <hr class="divider" style="margin:16px 0">
+        <p class="muted">方式二：使用测试集前 N 张</p>
+        <div class="row">
+          <label>图片数量</label>
+          <input type="number" id="batch-limit" min="1" max="30" value="20">
+        </div>
+        <button class="primary" onclick="batchDetect('testset')">检测测试集</button>
+        <div class="status" id="batch-status"></div>
+      </div>
+
+      <div class="card">
+        <h2>统计结果</h2>
+        <div class="metrics">
+          <div class="metric"><div class="label">图片数</div><div class="value" id="batch-images">-</div></div>
+          <div class="metric"><div class="label">目标总数</div><div class="value" id="batch-total">-</div></div>
+          <div class="metric"><div class="label">平均每图</div><div class="value" id="batch-avg">-</div></div>
+          <div class="metric"><div class="label">总耗时</div><div class="value small" id="batch-elapsed">-</div></div>
+        </div>
+        <div class="placeholder" id="batch-placeholder">等待批量检测</div>
+        <img class="result-img" id="batch-image" style="display:none" alt="批量预览图">
+        <div class="two section-gap">
+          <div><h2 style="font-size:13.5px">按垃圾类别</h2><div id="batch-class-bars"><p class="muted">无检测结果</p></div></div>
+          <div><h2 style="font-size:13.5px">按投放类别</h2><div id="batch-disposal-bars"><p class="muted">无检测结果</p></div></div>
+        </div>
+        <div class="section-gap">
+          <button class="ghost" onclick="exportBatchStats()">导出统计 CSV</button>
+          <button class="ghost" onclick="exportBatchJson()">导出明细 JSON</button>
+        </div>
+        <div id="batch-per-image" class="section-gap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 分类指引 ================= -->
+  <section class="panel" id="panel-guide">
+    <div class="card">
+      <h2>模型类别与投放建议对照表</h2>
+      <div class="note">
+        说明：模型输出的是 TACO 数据集的 18 个英文类别，下表的中文名与投放类别是基于类别名称的启发式映射，
+        仅用于实验展示，不是官方垃圾分类标准。数据集中不含电池、药品等有害垃圾，也没有明确的厨余类。
+      </div>
+      <table style="margin-top:14px">
+        <thead><tr><th>ID</th><th>英文类别</th><th>中文名称</th><th>建议投放</th></tr></thead>
+        <tbody>
+          {% for c in class_map %}
+          <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.en }}</td>
+            <td>{{ c.zh }}</td>
+            <td>{% if c.disposal == '可回收物' %}<span class="pill recycle">{{ c.disposal }}</span>{% else %}<span class="pill other">{{ c.disposal }}</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= 训练指标 ================= -->
+  <section class="panel" id="panel-train">
+    <div class="card">
+      <h2>训练改进对比 <span class="tag">2 轮 CPU 训练 → 60 轮 GPU 训练</span></h2>
+      <div id="compare-box">
+        {% for c in compare %}
+        <div class="compare-row">
+          <span class="k">{{ c.label }}</span>
+          <span class="old">{{ '%.4f'|format(c.old|float) if c.old and c.old != '-' else '-' }}</span>
+          <span class="arrow">→</span>
+          <span class="new">{{ '%.4f'|format(c.new|float) if c.new and c.new != '-' else '-' }}</span>
+          {% if c.gain is not none %}<span class="gain">+{{ '%.0f'|format(c.gain) }}%</span>{% else %}<span class="gain">-</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="hint" style="margin-top:14px">
+        旧实验：2 轮、320 分辨率、CPU，共 13.7 分钟 —— 训练轮数不足属于严重欠拟合。
+        本次：60 轮、416 原生分辨率、GPU（RTX 4060 Batch 32），共
+        {{ '%.1f'|format(cards.time_s|float / 60) if cards.time_s != '-' else '-' }} 分钟。
+      </div>
+    </div>
+
+    <div class="card section-gap">
+      <h2>验证集指标 <span class="tag">{{ metrics.val.images if metrics.val else '-' }} 张验证图</span></h2>
+      <div class="metrics">
+        <div class="metric"><div class="label">训练轮数</div><div class="value">{{ cards.epochs }}</div></div>
+        <div class="metric"><div class="label">mAP50</div><div class="value">{{ '%.4f'|format(cards.mAP50|float) if cards.mAP50 != '-' else '-' }}</div></div>
+        <div class="metric"><div class="label">mAP50-95</div><div class="value">{{ '%.4f'|format(cards.mAP50_95|float) if cards.mAP50_95 != '-' else '-' }}</div></div>
+        <div class="metric"><div class="label">Precision</div><div class="value">{{ '%.4f'|format(cards.precision|float) if cards.precision != '-' else '-' }}</div></div>
+        <div class="metric"><div class="label">Recall</div><div class="value">{{ '%.4f'|format(cards.recall|float) if cards.recall != '-' else '-' }}</div></div>
+        <div class="metric"><div class="label">最佳 mAP50</div><div class="value">{{ '%.4f'|format(cards.best_mAP50) if cards.best_mAP50 else '-' }}</div></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="label">推理耗时（GPU）</div><div class="value small">{{ metrics.infer_ms.gpu if metrics.infer_ms else '-' }} ms</div></div>
+        <div class="metric"><div class="label">推理耗时（CPU）</div><div class="value small">{{ metrics.infer_ms.cpu if metrics.infer_ms else '-' }} ms</div></div>
+        <div class="metric"><div class="label">类别数</div><div class="value small">{{ metrics.classes if metrics.classes else '-' }}</div></div>
+        <div class="metric"><div class="label">权重文件</div><div class="value small">{{ model_name }}</div></div>
+      </div>
+    </div>
+
+    <div class="card section-gap">
+      <h2>测试集评估 <span class="tag">独立 100 张测试图</span></h2>
+      <div class="metrics">
+        <div class="metric"><div class="label">测试图片数</div><div class="value">{{ metrics.test.images if metrics.test else '-' }}</div></div>
+        <div class="metric"><div class="label">mAP50</div><div class="value">{{ '%.4f'|format(metrics.test.map50) if metrics.test else '-' }}</div></div>
+        <div class="metric"><div class="label">mAP50-95</div><div class="value">{{ '%.4f'|format(metrics.test.map50_95) if metrics.test else '-' }}</div></div>
+        <div class="metric"><div class="label">Precision</div><div class="value">{{ '%.4f'|format(metrics.test.precision) if metrics.test else '-' }}</div></div>
+        <div class="metric"><div class="label">Recall</div><div class="value">{{ '%.4f'|format(metrics.test.recall) if metrics.test else '-' }}</div></div>
+      </div>
+      <p class="muted" style="margin:0">测试集 mAP50 高于验证集，说明模型对未见过的图片泛化正常；验证集 1704 张背景更杂、小目标更多，指标更低属正常现象。</p>
+    </div>
+
+    <div class="card section-gap">
+      <h2>每类精度 <span class="tag">验证集，按 mAP50-95 降序</span></h2>
+      <p class="muted" style="margin:0 0 6px">mAP50-95 是更严格的指标（IoU 从 0.5 到 0.95 取平均）。可以看到：罐子/瓶盖/纸盒等较易识别，
+        而烟头、碎玻璃、拉环这类小目标召回明显偏低 —— 这也是 TACO 数据集的固有难点。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>类别</th><th>验证实例数</th><th>P</th><th>R</th><th>mAP50</th><th>mAP50-95</th><th style="width:150px">mAP50-95 条形</th></tr></thead>
+          <tbody>
+            {% for c in per_class %}
+            <tr>
+              <td>{{ c.name }}</td>
+              <td>{{ c.instances }}</td>
+              <td>{{ '%.3f'|format(c.precision) }}</td>
+              <td>{{ '%.3f'|format(c.recall) }}</td>
+              <td>{{ '%.3f'|format(c.map50) }}</td>
+              <td><b>{{ '%.3f'|format(c.map50_95) }}</b></td>
+              <td>
+                <div class="bar-track" style="height:9px">
+                  <div class="bar-fill" style="width:{{ (c.map50_95 * 100)|round(1) }}%"></div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card section-gap">
+      <h2>训练曲线与评估图表</h2>
+      <div class="charts">
+        <figure><img src="/run/results.png" alt="训练曲线"><figcaption>训练/验证损失与指标曲线（60 轮）</figcaption></figure>
+        <figure><img src="/run/BoxPR_curve.png" alt="PR 曲线"><figcaption>Precision-Recall 曲线</figcaption></figure>
+        <figure><img src="/run/BoxF1_curve.png" alt="F1 曲线"><figcaption>F1-置信度曲线</figcaption></figure>
+        <figure><img src="/run/confusion_matrix.png" alt="混淆矩阵"><figcaption>混淆矩阵</figcaption></figure>
+        <figure><img src="/run/confusion_matrix_normalized.png" alt="归一化混淆矩阵"><figcaption>归一化混淆矩阵</figcaption></figure>
+        <figure><img src="/run/val_batch0_pred.jpg" alt="验证集预测示例"><figcaption>验证集预测示例</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="card section-gap">
+      <h2>逐轮训练记录 <span class="tag">{{ rows|length }} 轮</span></h2>
+      <div style="margin-bottom:10px"><button class="ghost" onclick="location.href='/api/metrics.csv'">下载 results.csv</button></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>epoch</th><th>time(s)</th><th>Precision</th><th>Recall</th><th>mAP50</th><th>mAP50-95</th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td>{{ r['epoch'] }}</td>
+              <td>{{ '%.1f'|format(r['time']|float) }}</td>
+              <td>{{ '%.4f'|format(r['metrics/precision(B)']|float) }}</td>
+              <td>{{ '%.4f'|format(r['metrics/recall(B)']|float) }}</td>
+              <td>{{ '%.4f'|format(r['metrics/mAP50(B)']|float) }}</td>
+              <td>{{ '%.4f'|format(r['metrics/mAP50-95(B)']|float) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CONFIG = {
+  device: {{ device|tojson }},
+  imgsz: {{ imgsz|tojson }},
+  conf: {{ conf|tojson }},
+  iou: {{ iou|tojson }}
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+  });
+}
+function formatSize(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+/* ---------- 标签页 ---------- */
+var TABS = ['single', 'batch', 'guide', 'train'];
+function switchTab(name, syncHash) {
+  if (TABS.indexOf(name) < 0) name = 'single';
+  document.querySelectorAll('.tab-btn').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+  document.querySelectorAll('.panel').forEach(function (p) {
+    p.classList.toggle('active', p.id === 'panel-' + name);
+  });
+  if (syncHash !== false && window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', '#' + name);
+  }
+}
+document.querySelectorAll('.tab-btn').forEach(function (b) {
+  b.addEventListener('click', function () { switchTab(b.dataset.tab); });
+});
+// 支持 #train 这类深链接（也方便直接截图/分享某个功能页）
+switchTab((location.hash || '').replace('#', ''), false);
+window.addEventListener('hashchange', function () {
+  switchTab((location.hash || '').replace('#', ''), false);
+});
+
+/* ---------- 滑块联动 ---------- */
+['single-conf', 'single-iou', 'batch-conf', 'batch-iou'].forEach(function (id) {
+  var el = document.getElementById(id);
+  el.addEventListener('input', function () {
+    document.getElementById(id + '-val').textContent = el.value;
+  });
+});
+
+/* ---------- 拖拽上传 ---------- */
+function bindDrop(elId, inputId, multi) {
+  var el = document.getElementById(elId);
+  var input = document.getElementById(inputId);
+  ['dragenter', 'dragover'].forEach(function (t) {
+    el.addEventListener(t, function (e) { e.preventDefault(); el.style.borderColor = '#2563eb'; });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    el.addEventListener(t, function (e) { e.preventDefault(); el.style.borderColor = ''; });
+  });
+  el.addEventListener('drop', function (e) {
+    var files = Array.from(e.dataTransfer.files || []);
+    if (!files.length) return;
+    var dt = new DataTransfer();
+    if (multi) { files.forEach(function (f) { dt.items.add(f); }); } else { dt.items.add(files[0]); }
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change'));
+  });
+}
+
+var singleObjectUrl = null;
+function showSingleFile(file) {
+  var info = document.getElementById('single-file-info');
+  var thumb = document.getElementById('single-thumb');
+  var status = document.getElementById('single-status');
+  if (singleObjectUrl) { URL.revokeObjectURL(singleObjectUrl); singleObjectUrl = null; }
+  if (!file) {
+    info.className = 'file-info';
+    info.textContent = '未选择图片';
+    thumb.style.display = 'none';
+    return;
+  }
+  singleObjectUrl = URL.createObjectURL(file);
+  thumb.src = singleObjectUrl;
+  thumb.style.display = 'block';
+  info.className = 'file-info ok';
+  info.textContent = '已选择：' + file.name + '（' + formatSize(file.size) + '），可以点击开始检测';
+  status.className = 'status';
+  status.textContent = '图片已就绪，尚未开始检测';
+}
+document.getElementById('single-file').addEventListener('change', function (e) {
+  showSingleFile(e.target.files[0]);
+});
+document.getElementById('batch-files').addEventListener('change', function (e) {
+  var files = Array.from(e.target.files || []);
+  var info = document.getElementById('batch-file-info');
+  var status = document.getElementById('batch-status');
+  if (!files.length) {
+    info.className = 'file-info';
+    info.textContent = '未选择图片';
+    return;
+  }
+  info.className = 'file-info ok';
+  var names = files.slice(0, 3).map(function (f) { return f.name; }).join('、');
+  info.textContent = '已选择 ' + files.length + ' 张图片：' + names + (files.length > 3 ? ' 等' : '') + '，可以点击开始检测';
+  status.className = 'status';
+  status.textContent = '图片已就绪，尚未开始检测';
+});
+bindDrop('single-drop', 'single-file', false);
+bindDrop('batch-drop', 'batch-files', true);
+
+/* ---------- 载入测试集示例图片 ---------- */
+async function loadSample(autoDetect) {
+  var status = document.getElementById('single-status');
+  try {
+    status.className = 'status';
+    status.textContent = '正在载入示例图片…';
+    var nm = new URLSearchParams(location.search).get('sample');
+    var res = await fetch('/api/sample' + (nm ? '?name=' + encodeURIComponent(nm) : ''));
+    if (!res.ok) throw new Error('示例图片加载失败，请确认 datasets/test/images 有图片');
+    var blob = await res.blob();
+    var file = new File([blob], 'sample_test.jpg', {type: blob.type || 'image/jpeg'});
+    var dt = new DataTransfer();
+    dt.items.add(file);
+    var input = document.getElementById('single-file');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change'));
+    if (autoDetect) { await singleDetect(); }
+    else { status.textContent = '示例图片已载入，点击「开始检测」即可'; }
+  } catch (err) {
+    status.className = 'status error';
+    status.textContent = err.message;
+  }
+}
+
+/* ---------- 单图检测 ---------- */
+var detectHistory = [];
+
+function renderDetections(dets) {
+  var el = document.getElementById('single-det');
+  if (!dets.length) {
+    el.innerHTML = '<p class="muted">未检测到目标，可尝试降低置信度阈值或换一张图片。</p>';
+    return;
+  }
+  var html = '<table><thead><tr><th>类别</th><th>投放</th><th>置信度</th><th>占图面积</th><th>坐标 (x1,y1,x2,y2)</th></tr></thead><tbody>';
+  dets.forEach(function (d) {
+    var pill = d.disposal === '可回收物' ? 'pill recycle' : 'pill other';
+    html += '<tr><td>' + esc(d.class_zh) + '</td>' +
+            '<td><span class="' + pill + '">' + esc(d.disposal) + '</span></td>' +
+            '<td>' + d.confidence.toFixed(3) + '</td>' +
+            '<td>' + (d.area != null ? d.area.toFixed(2) + '%' : '-') + '</td>' +
+            '<td>' + d.box.join(', ') + '</td></tr>';
+  });
+  el.innerHTML = html + '</tbody></table>';
+}
+
+async function singleDetect() {
+  var file = document.getElementById('single-file').files[0];
+  var status = document.getElementById('single-status');
+  var btn = document.getElementById('single-btn');
+  if (!file) { status.className = 'status error'; status.textContent = '请先选择一张图片'; return; }
+  var fd = new FormData();
+  fd.append('image', file);
+  fd.append('conf', document.getElementById('single-conf').value);
+  fd.append('iou', document.getElementById('single-iou').value);
+  fd.append('imgsz', document.getElementById('single-imgsz').value);
+  status.className = 'status';
+  status.textContent = '检测中（' + CONFIG.device + ' 推理）…';
+  btn.disabled = true;
+  try {
+    var res = await fetch('/api/predict', {method: 'POST', body: fd});
+    var data = await res.json();
+    if (data.error) throw new Error(data.error);
+    document.getElementById('single-placeholder').style.display = 'none';
+    var img = document.getElementById('single-image');
+    img.src = 'data:image/jpeg;base64,' + data.image;
+    img.style.display = 'block';
+    document.getElementById('single-total').textContent = data.summary.total;
+    var score = document.getElementById('single-score');
+    score.textContent = data.summary.score;
+    score.classList.toggle('low', data.summary.score < 60);
+    document.getElementById('single-elapsed').textContent = data.elapsed_ms + ' ms';
+    document.getElementById('single-avgconf').textContent = data.summary.avg_conf ? data.summary.avg_conf.toFixed(3) : '-';
+    renderDetections(data.detections);
+    status.className = 'status ok';
+    status.textContent = (data.summary.total ? '检测完成：' + data.summary.total + ' 个目标' : '检测完成：未检测到目标（可降低置信度阈值再试）') + '，耗时 ' + data.elapsed_ms + ' ms（' + data.device + '，' + data.imgsz + 'px）';
+    pushHistory(file.name, data);
+  } catch (err) {
+    status.className = 'status error';
+    status.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- 检测历史 ---------- */
+function pushHistory(name, data) {
+  detectHistory.unshift({
+    time: new Date().toLocaleTimeString('zh-CN', {hour12: false}),
+    name: name,
+    total: data.summary.total,
+    score: data.summary.score,
+    elapsed_ms: data.elapsed_ms,
+    device: data.device,
+    imgsz: data.imgsz,
+    conf: data.conf,
+    iou: data.iou,
+    detections: data.detections.map(function (d) {
+      return {class_zh: d.class_zh, class_en: d.class_en, confidence: d.confidence, box: d.box, disposal: d.disposal};
+    })
+  });
+  if (detectHistory.length > 10) detectHistory.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  var box = document.getElementById('history-box');
+  if (!detectHistory.length) {
+    box.innerHTML = '<div class="hist-empty">暂无记录，完成一次检测后这里会显示。</div>';
+    return;
+  }
+  var html = '<table><thead><tr><th>时间</th><th>图片</th><th>目标数</th><th>整洁度</th><th>耗时</th></tr></thead><tbody>';
+  detectHistory.forEach(function (h) {
+    html += '<tr><td>' + esc(h.time) + '</td><td title="' + esc(h.name) + '">' + esc(h.name.length > 18 ? h.name.slice(0, 18) + '…' : h.name) +
+            '</td><td>' + h.total + '</td><td>' + h.score + '</td><td>' + h.elapsed_ms + ' ms</td></tr>';
+  });
+  box.innerHTML = html + '</tbody></table>';
+}
+
+function clearHistory() {
+  detectHistory = [];
+  renderHistory();
+}
+
+function downloadBlob(content, filename, type) {
+  var url = URL.createObjectURL(new Blob([content], {type: type}));
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportHistory(fmt) {
+  if (!detectHistory.length) { alert('还没有检测记录，请先做一次检测'); return; }
+  if (fmt === 'json') {
+    downloadBlob(JSON.stringify(detectHistory, null, 2), 'taco_detect_history.json', 'application/json;charset=utf-8');
+    return;
+  }
+  var lines = [['time', 'image', 'total', 'score', 'elapsed_ms', 'device', 'imgsz', 'conf', 'iou', 'class_zh', 'confidence', 'x1', 'y1', 'x2', 'y2']];
+  detectHistory.forEach(function (h) {
+    if (!h.detections.length) {
+      lines.push([h.time, h.name, 0, h.score, h.elapsed_ms, h.device, h.imgsz, h.conf, h.iou, '', '', '', '', '', '']);
+    }
+    h.detections.forEach(function (d) {
+      lines.push([h.time, h.name, h.total, h.score, h.elapsed_ms, h.device, h.imgsz, h.conf, h.iou,
+                  d.class_zh, d.confidence, d.box[0], d.box[1], d.box[2], d.box[3]]);
+    });
+  });
+  var csv = '\ufeff' + lines.map(function (r) { return r.map(csvCell).join(','); }).join('\n');
+  downloadBlob(csv, 'taco_detect_history.csv', 'text/csv;charset=utf-8');
+}
+
+/* ---------- 批量检测 ---------- */
+var lastBatch = null;
+
+function renderBars(elId, counts) {
+  var el = document.getElementById(elId);
+  var entries = Object.entries(counts || {}).sort(function (a, b) { return b[1] - a[1]; });
+  if (!entries.length) { el.innerHTML = '<p class="muted">无检测结果</p>'; return; }
+  var max = Math.max.apply(null, entries.map(function (e) { return e[1]; }));
+  el.innerHTML = entries.map(function (e) {
+    return '<div class="bar-row"><span class="bar-label" title="' + esc(e[0]) + '">' + esc(e[0]) + '</span>' +
+           '<div class="bar-track"><div class="bar-fill" style="width:' + (e[1] / max * 100) + '%"></div></div>' +
+           '<span class="bar-val">' + e[1] + '</span></div>';
+  }).join('');
+}
+
+async function batchDetect(source) {
+  var status = document.getElementById('batch-status');
+  var fd = new FormData();
+  fd.append('source', source);
+  fd.append('conf', document.getElementById('batch-conf').value);
+  fd.append('iou', document.getElementById('batch-iou').value);
+  fd.append('imgsz', document.getElementById('batch-imgsz').value);
+  if (source === 'testset') {
+    fd.append('limit', document.getElementById('batch-limit').value);
+  } else {
+    var files = document.getElementById('batch-files').files;
+    if (!files.length) { status.className = 'status error'; status.textContent = '请先选择图片'; return; }
+    for (var i = 0; i < files.length; i++) fd.append('images', files[i]);
+  }
+  status.className = 'status';
+  status.textContent = '批量检测中，请稍候…';
+  try {
+    var res = await fetch('/api/batch', {method: 'POST', body: fd});
+    var data = await res.json();
+    if (data.error) throw new Error(data.error);
+    lastBatch = data;
+    document.getElementById('batch-images').textContent = data.total_images;
+    document.getElementById('batch-total').textContent = data.total_detections;
+    document.getElementById('batch-avg').textContent = (data.total_detections / data.total_images).toFixed(2);
+    document.getElementById('batch-elapsed').textContent = data.elapsed_ms + ' ms';
+    if (data.preview) {
+      document.getElementById('batch-placeholder').style.display = 'none';
+      var img = document.getElementById('batch-image');
+      img.src = 'data:image/jpeg;base64,' + data.preview;
+      img.style.display = 'block';
+    }
+    renderBars('batch-class-bars', data.class_counts);
+    renderBars('batch-disposal-bars', data.disposal_counts);
+    var rows = data.per_image.map(function (x) {
+      return '<tr><td title="' + esc(x.name) + '">' + esc(x.name) + '</td><td class="nowrap">' + x.count + '</td><td class="nowrap">' + x.elapsed_ms + ' ms</td><td>' + esc(x.classes.join('、') || '-') + '</td></tr>';
+    }).join('');
+    document.getElementById('batch-per-image').innerHTML =
+      '<div class="table-scroll"><table><thead><tr><th>图片</th><th>目标数</th><th>耗时</th><th>类别</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    status.className = 'status ok';
+    status.textContent = '批量检测完成：' + data.total_images + ' 张、' + data.total_detections + ' 个目标，平均 ' + data.avg_ms + ' ms/张（' + data.device + '）';
+  } catch (err) {
+    status.className = 'status error';
+    status.textContent = err.message;
+  }
+}
+
+function csvCell(v) {
+  var s = String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exportBatchStats() {
+  if (!lastBatch) { alert('请先完成一次批量检测'); return; }
+  var lines = [['类别', '数量']];
+  Object.entries(lastBatch.class_counts).forEach(function (e) { lines.push([e[0], e[1]]); });
+  lines.push([]);
+  lines.push(['投放类别', '数量']);
+  Object.entries(lastBatch.disposal_counts).forEach(function (e) { lines.push([e[0], e[1]]); });
+  var csv = '\ufeff' + lines.map(function (r) { return r.map(csvCell).join(','); }).join('\n');
+  downloadBlob(csv, 'taco_batch_stats.csv', 'text/csv;charset=utf-8');
+}
+
+function exportBatchJson() {
+  if (!lastBatch) { alert('请先完成一次批量检测'); return; }
+  downloadBlob(JSON.stringify(lastBatch, null, 2), 'taco_batch_result.json', 'application/json;charset=utf-8');
+}
+
+/* ---------- 演示模式：?demo=1 单图示例 / ?demo=batch 批量示例 ---------- */
+window.addEventListener('load', function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('demo') === '1') {
+    setTimeout(function () { loadSample(true); }, 500);
+  } else if (q.get('demo') === 'batch') {
+    setTimeout(function () {
+      switchTab('batch');
+      document.getElementById('batch-limit').value = 6;
+      batchDetect('testset');
+    }, 500);
+  }
+});
+</script>
+</body>
+</html>
